@@ -1,0 +1,17 @@
+# Pill Identifier — fully offline stack
+# Core (CPU works out of the box; CUDA is used automatically when torch sees it)
+torch>=2.2
+torchvision>=0.17
+opencv-python>=4.8
+numpy>=1.26
+Pillow>=10.0
+easyocr>=1.7
+rapidfuzz>=3.6
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+scikit-learn>=1.4
+
+# Optional: read the official directory_reference_images.xls metadata file.
+# The downloader can also use the metadata inside rximage.zip without this.
+xlrd>=2.0

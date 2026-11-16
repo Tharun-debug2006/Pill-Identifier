@@ -1,0 +1,377 @@
+[
+  {
+    "file": "images.jpg",
+    "elapsed_ms": 855.1270000007207,
+    "analysis": {
+      "shape": "Round",
+      "color": "Red",
+      "aspect_ratio": 1.0641,
+      "circularity": 0.7456,
+      "extent": 0.7735,
+      "imprint": "2",
+      "imprint_raw": "2",
+      "imprint_confidence": 0.9953,
+      "imprint_candidates": [
+        {
+          "raw_text": "2",
+          "normalized": "2",
+          "canonical": "2",
+          "confidence": 0.9953,
+          "bbox": [
+            [
+              125.0,
+              90.0
+            ],
+            [
+              192.0,
+              90.0
+            ],
+            [
+              192.0,
+              172.0
+            ],
+            [
+              125.0,
+              172.0
+            ]
+          ]
+        }
+      ],
+      "ocr_engine": "easyocr",
+      "segmentation": "otsu-contour (14.7% of frame)",
+      "segmentation_success": true,
+      "original_size": [
+        554,
+        554
+      ],
+      "embedding_dim": 512,
+      "embedding_norm": 1.0,
+      "color_details": {
+        "bucket": "Red",
+        "hue": 15.0,
+        "median_hue": 6.0,
+        "saturation": 195.0,
+        "value": 208.0,
+        "rgb": [
+          208,
+          66,
+          49
+        ],
+        "pixel_count": 44401
+      },
+      "timings_ms": {
+        "preprocess_ms": 48.88,
+        "color_ms": 19.05,
+        "embedding_ms": 90.43,
+        "ocr_ms": 424.47,
+        "total_ms": 582.84
+      }
+    },
+    "match_status": "uncertain",
+    "tier": "uncertain",
+    "calibrated_score": 0.7009,
+    "reason_codes": [
+      "pill_too_large_or_multiple",
+      "low_margin",
+      "low_calibrated_score",
+      "imprint_partial",
+      "single_token_only"
+    ],
+    "top": {
+      "pill_name": "Phenazopyridine hydrochloride 200 MG Oral Tablet",
+      "score": 0.725801,
+      "visual_score": 0.830502,
+      "imprint_status": "uncertain",
+      "imprint_similarity": 0.4,
+      "shape_color_similarity": 0.85,
+      "tier": "uncertain",
+      "calibrated_score": 0.7009,
+      "tier_reason_codes": [
+        "pill_too_large_or_multiple",
+        "low_margin",
+        "low_calibrated_score",
+        "imprint_partial",
+        "single_token_only"
+      ],
+      "gates_passed": {
+        "segmentation_ok": false,
+        "imprint_or_visual_color_shape": true,
+        "margin_ok": false,
+        "calibrated_ok": false
+      }
+    }
+  },
+  {
+    "file": "images (1).jpg",
+    "elapsed_ms": 769.4104999991396,
+    "analysis": {
+      "shape": "Round",
+      "color": "White",
+      "aspect_ratio": 1.0267,
+      "circularity": 0.8931,
+      "extent": 0.7774,
+      "imprint": "APO",
+      "imprint_raw": "APO",
+      "imprint_confidence": 0.9535,
+      "imprint_candidates": [
+        {
+          "raw_text": "APO",
+          "normalized": "APO",
+          "canonical": "AP0",
+          "confidence": 0.9535,
+          "bbox": [
+            [
+              50.0,
+              114.0
+            ],
+            [
+              316.0,
+              114.0
+            ],
+            [
+              316.0,
+              241.0
+            ],
+            [
+              50.0,
+              241.0
+            ]
+          ]
+        }
+      ],
+      "ocr_engine": "easyocr",
+      "segmentation": "otsu-contour (18.0% of frame)",
+      "segmentation_success": true,
+      "original_size": [
+        338,
+        295
+      ],
+      "embedding_dim": 512,
+      "embedding_norm": 1.0,
+      "color_details": {
+        "bucket": "White",
+        "hue": 55.0,
+        "median_hue": 48.0,
+        "saturation": 7.0,
+        "value": 177.0,
+        "rgb": [
+          177,
+          176,
+          173
+        ],
+        "pixel_count": 17570
+      },
+      "timings_ms": {
+        "preprocess_ms": 5.58,
+        "color_ms": 1.6,
+        "embedding_ms": 39.15,
+        "ocr_ms": 357.09,
+        "total_ms": 403.42
+      }
+    },
+    "match_status": "uncertain",
+    "tier": "uncertain",
+    "calibrated_score": 0.9757,
+    "reason_codes": [
+      "pill_too_large_or_multiple",
+      "low_margin",
+      "single_token_only"
+    ],
+    "top": {
+      "pill_name": "Ciprofloxacin 250 MG Oral Tablet",
+      "score": 0.929586,
+      "visual_score": 0.945144,
+      "imprint_status": "compatible",
+      "imprint_similarity": 0.85,
+      "shape_color_similarity": 1.0,
+      "tier": "uncertain",
+      "calibrated_score": 0.9757,
+      "tier_reason_codes": [
+        "pill_too_large_or_multiple",
+        "low_margin",
+        "single_token_only"
+      ],
+      "gates_passed": {
+        "segmentation_ok": false,
+        "imprint_or_visual_color_shape": true,
+        "margin_ok": false,
+        "calibrated_ok": true
+      }
+    }
+  },
+  {
+    "file": "images (2).jpg",
+    "elapsed_ms": 1666.99460000018,
+    "analysis": {
+      "shape": "Unknown",
+      "color": "Gray",
+      "aspect_ratio": 1.1135,
+      "circularity": 0.3191,
+      "extent": 0.5776,
+      "imprint": "",
+      "imprint_raw": "",
+      "imprint_confidence": null,
+      "imprint_candidates": [],
+      "ocr_engine": "easyocr",
+      "segmentation": "otsu-contour (41.7% of frame)",
+      "segmentation_success": true,
+      "original_size": [
+        350,
+        350
+      ],
+      "embedding_dim": 512,
+      "embedding_norm": 1.0,
+      "color_details": {
+        "bucket": "Gray",
+        "hue": 205.0,
+        "median_hue": 184.0,
+        "saturation": 28.0,
+        "value": 142.0,
+        "rgb": [
+          119,
+          130,
+          138
+        ],
+        "pixel_count": 50163
+      },
+      "timings_ms": {
+        "preprocess_ms": 10.47,
+        "color_ms": 4.75,
+        "embedding_ms": 33.52,
+        "ocr_ms": 1491.8,
+        "total_ms": 1540.55
+      }
+    },
+    "match_status": "uncertain",
+    "tier": "no_match",
+    "calibrated_score": 0.1056,
+    "reason_codes": [
+      "pill_too_large_or_multiple",
+      "low_margin",
+      "low_calibrated_score",
+      "single_token_only"
+    ],
+    "top": {
+      "pill_name": "Oseltamivir 45 MG Oral Capsule [Tamiflu]",
+      "score": 0.585177,
+      "visual_score": 0.725295,
+      "imprint_status": "missing",
+      "imprint_similarity": null,
+      "shape_color_similarity": 1.0,
+      "tier": "no_match",
+      "calibrated_score": 0.1056,
+      "tier_reason_codes": [
+        "pill_too_large_or_multiple",
+        "low_margin",
+        "low_calibrated_score",
+        "single_token_only"
+      ],
+      "gates_passed": {
+        "segmentation_ok": false,
+        "imprint_or_visual_color_shape": true,
+        "margin_ok": false,
+        "calibrated_ok": false
+      }
+    }
+  },
+  {
+    "file": "licensed-image.jpg",
+    "elapsed_ms": 763.0952999988949,
+    "analysis": {
+      "shape": "Unknown",
+      "color": "White",
+      "aspect_ratio": 1.1644,
+      "circularity": 0.5299,
+      "extent": 0.771,
+      "imprint": "L484",
+      "imprint_raw": "L484",
+      "imprint_confidence": 0.4044,
+      "imprint_candidates": [
+        {
+          "raw_text": "L484",
+          "normalized": "L484",
+          "canonical": "1484",
+          "confidence": 0.4044,
+          "bbox": [
+            [
+              79.92327954124545,
+              34.04840290782444
+            ],
+            [
+              289.5298830941707,
+              68.67407218437383
+            ],
+            [
+              268.07672045875455,
+              168.95159709217558
+            ],
+            [
+              58.470116905829265,
+              135.3259278156262
+            ]
+          ]
+        }
+      ],
+      "ocr_engine": "easyocr",
+      "segmentation": "otsu-contour (21.0% of frame)",
+      "segmentation_success": true,
+      "original_size": [
+        1066,
+        1600
+      ],
+      "embedding_dim": 512,
+      "embedding_norm": 1.0,
+      "color_details": {
+        "bucket": "White",
+        "hue": 35.0,
+        "median_hue": 220.0,
+        "saturation": 3.0,
+        "value": 216.0,
+        "rgb": [
+          216,
+          215,
+          216
+        ],
+        "pixel_count": 227220
+      },
+      "timings_ms": {
+        "preprocess_ms": 138.48,
+        "color_ms": 15.61,
+        "embedding_ms": 24.71,
+        "ocr_ms": 340.69,
+        "total_ms": 519.49
+      }
+    },
+    "match_status": "uncertain",
+    "tier": "no_match",
+    "calibrated_score": 0.3423,
+    "reason_codes": [
+      "pill_too_large_or_multiple",
+      "low_margin",
+      "low_calibrated_score",
+      "single_token_only"
+    ],
+    "top": {
+      "pill_name": "tolterodine tartrate 2 MG Oral Tablet",
+      "score": 0.6042,
+      "visual_score": 0.756999,
+      "imprint_status": "uncertain",
+      "imprint_similarity": 0.0,
+      "shape_color_similarity": 1.0,
+      "tier": "no_match",
+      "calibrated_score": 0.3423,
+      "tier_reason_codes": [
+        "pill_too_large_or_multiple",
+        "low_margin",
+        "low_calibrated_score",
+        "single_token_only"
+      ],
+      "gates_passed": {
+        "segmentation_ok": false,
+        "imprint_or_visual_color_shape": true,
+        "margin_ok": false,
+        "calibrated_ok": false
+      }
+    }
+  }
+]

@@ -1,0 +1,88 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+env/
+ENV/
+
+# Generated database and embeddings
+pills.db
+pills.db-*
+gallery_embeddings.npy
+embeddings/
+backups/
+*.sqlite
+*.sqlite3
+
+# Generated reports
+indexing_report.json
+evaluation_report.json
+evaluation_report.md
+baseline_evaluation_report.json
+calibration_training_report.json
+calibration_model.json
+metric_training_report.json
+metric_model.json
+dataset_availability.json
+_verify_report.json
+
+# Dataset directories (large downloads)
+sampleData/
+datasets/
+!sampleData/README
+!datasets/C3PI/reference/readme
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+*.env
+
+# Logs
+*.log
+*.out
+*.err
+
+# Debug files
+_debug*.py
+_*.py
+tmp*.py
+probe*.py
+*_out.txt
+*_err.txt
+_*.txt
+_*.json
+_*.png
+import_ds.txt
+v.txt
+tmp.txt
+xls_count.txt
+out_inspect.txt
+dl_ref_out.txt
+dl_ref_err.txt
+test_run*.txt
+
+# Test fixtures (generated)
+tests/fixtures/generated/
+
+# Temporary files
+*.tmp
+*.part
+.cache/

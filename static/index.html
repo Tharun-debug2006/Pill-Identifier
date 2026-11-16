@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Pill Identifier — Offline Reference Matcher</title>
+  <style>
+    :root {
+      --paper: #f4f2ec;
+      --surface: #fffdf8;
+      --surface-quiet: #f8f6f0;
+      --ink: #1e2521;
+      --ink-soft: #4f5851;
+      --muted: #727a73;
+      --line: #ded9cd;
+      --line-strong: #c9c2b3;
+      --accent: #2f6b4f;
+      --accent-ink: #24543e;
+      --accent-soft: #e8f0ea;
+      --accent-line: #b9d2c0;
+      --amber: #7a5517;
+      --amber-soft: #fbf1dc;
+      --amber-line: #e2c68e;
+      --danger: #8a3030;
+      --danger-soft: #f8e9e6;
+      --danger-line: #dfb6ae;
+      --radius-panel: 16px;
+      --radius-card: 12px;
+      --radius-control: 10px;
+      --shadow: 0 1px 2px rgba(30, 37, 33, 0.05);
+      --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--accent-ink); }
+    [hidden] { display: none !important; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 24px 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .brand p { margin: 1px 0 0; color: var(--muted); font-size: 0.82rem; }
+    .topbar-meta {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 0.8rem;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--line-strong);
+      flex: 0 0 auto;
+    }
+    .dot.ok { background: var(--accent); }
+    .dot.warn { background: var(--amber); }
+    .sep { color: var(--line-strong); }
+
+    .safety-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .safety {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      color: var(--ink-soft);
+      font-size: 0.84rem;
+    }
+    .safety svg { flex: 0 0 auto; margin-top: 2px; color: var(--amber); }
+    .safety strong { color: var(--ink); font-weight: 600; }
+    .safety p { margin: 0; }
+
+    .shell { max-width: 1220px; margin: 0 auto; padding: 24px; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .column { display: grid; gap: 20px; min-width: 0; }
+    .column.left { position: sticky; top: 74px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      min-width: 0;
+    }
+    .panel-head { margin-bottom: 16px; }
+    .panel h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel h2::before {
+      content: "";
+      width: 14px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+    .panel .sub { margin: 4px 0 0 22px; color: var(--muted); font-size: 0.82rem; }
+
+    .dropzone {
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--radius-card);
+      background: var(--surface-quiet);
+      min-height: 196px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dropzone:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .drop-idle { display: grid; gap: 8px; justify-items: center; }
+    .drop-idle svg { color: var(--accent); }
+    .drop-idle strong { font-weight: 600; font-size: 0.92rem; }
+    .drop-idle span { color: var(--muted); font-size: 0.8rem; }
+    .preview {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .field { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 0.84rem; }
+    .field label { color: var(--ink-soft); }
+    select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .switch { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--ink-soft); }
+    .switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    button { font: inherit; }
+    .button-primary {
+      width: 100%;
+      margin-top: 14px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .button-primary:hover:not(:disabled) { background: var(--accent-ink); border-color: var(--accent-ink); }
+    .button-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .button-quiet {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--ink-soft);
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+    .button-quiet:hover { border-color: var(--accent); color: var(--accent-ink); }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .status {
+      min-height: 22px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--accent-ink); }
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 7px;
+      border: 1.5px solid var(--line-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      vertical-align: -2px;
+      animation: spin 800ms linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; border-top-color: var(--line-strong); }
+      .dropzone, .button-primary { transition: none; }
+      .result-reveal { animation: none !important; }
+    }
+
+    .legend-list { margin: 0; padding: 0; display: grid; gap: 12px; }
+    .legend-list div { display: grid; gap: 2px; }
+    .legend-list dt { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+    .legend-list dd { margin: 0; color: var(--muted); font-size: 0.8rem; }
+    .legend-list dt.match { color: var(--accent-ink); }
+    .legend-list dt.uncertain { color: var(--amber); }
+    .legend-list dt.no_match { color: var(--danger); }
+
+    .result-reveal { animation: reveal 180ms ease-out; }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 42px 12px;
+      text-align: center;
+    }
+    .empty strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+
+    .result-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .result-kicker {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .outcome-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .outcome-title.match { color: var(--accent-ink); }
+    .outcome-title.uncertain { color: var(--amber); }
+    .outcome-title.no_match { color: var(--danger); }
+    .outcome-reason { margin: 10px 0 0; color: var(--ink-soft); font-size: 0.88rem; max-width: 70ch; }
+    .score-block {
+      min-width: 152px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--surface-quiet);
+      padding: 10px 12px;
+    }
+    .score-block span { display: block; color: var(--muted); font-size: 0.72rem; }
+    .score-block strong {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .score-block small { display: block; color: var(--muted); font-size: 0.68rem; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface-quiet);
+      color: var(--ink-soft);
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .tag.safety { border-color: var(--amber-line); background: var(--amber-soft); color: var(--amber); }
+    .tag.fail { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .summary-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-quiet);
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .summary-item span { display: block; color: var(--muted); font-size: 0.7rem; }
+    .summary-item strong {
+      display: block;
+      margin-top: 1px;
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .subsection { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .subsection h3 { margin: 0 0 3px; font-size: 0.92rem; font-weight: 600; }
+    .subsection .hint { margin: 0 0 12px; color: var(--muted); font-size: 0.8rem; }
+
+    .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .compare-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--surface-quiet);
+      padding: 12px;
+      min-width: 0;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+    .compare-card .note { margin: 7px 0 0; color: var(--muted); font-size: 0.74rem; }
+    .image-frame {
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .image-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .image-fallback { color: var(--muted); font-size: 0.76rem; padding: 12px; text-align: center; }
+    .compare-fields { margin: 10px 0 0; display: grid; gap: 5px; font-size: 0.78rem; }
+    .compare-fields div { display: flex; justify-content: space-between; gap: 12px; }
+    .compare-fields dt { color: var(--muted); flex: 0 0 auto; }
+    .compare-fields dd { margin: 0; color: var(--ink); text-align: right; overflow-wrap: anywhere; }
+
+    .candidate-list { display: grid; gap: 10px; }
+    .candidate {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--surface-quiet);
+      padding: 12px;
+    }
+    .candidate.is-top { border-color: var(--accent-line); background: #f5f9f5; }
+    .candidate .image-frame { aspect-ratio: 1; }
+    .candidate-body { min-width: 0; }
+    .candidate-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .candidate-name { margin: 0; font-size: 0.88rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .candidate-score {
+      flex: 0 0 auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-soft);
+    }
+    .candidate-meta { margin: 4px 0 0; color: var(--muted); font-size: 0.76rem; overflow-wrap: anywhere; }
+    .candidate-detail { margin: 6px 0 0; color: var(--ink-soft); font-size: 0.76rem; }
+    .candidate-views { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+    .candidate-views .image-frame { width: 38px; height: 38px; aspect-ratio: auto; }
+
+    .tier {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: normal;
+    }
+    .tier.match { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+    .tier.uncertain { border-color: var(--amber-line); background: var(--amber-soft); color: var(--amber); }
+    .tier.no_match { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    thead th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.72rem;
+      padding: 0 10px 6px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    tbody th, tbody td {
+      text-align: left;
+      vertical-align: top;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    tbody th { color: var(--ink); font-weight: 500; white-space: nowrap; }
+    tbody td { color: var(--ink-soft); }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    .observed { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+    .gate { display: inline-block; border-radius: 5px; padding: 1px 6px; font-size: 0.7rem; border: 1px solid var(--line); white-space: nowrap; }
+    .gate.pass { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+    .gate.fail { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+    .gate.unknown { color: var(--muted); }
+    .note { margin: 8px 0 0; color: var(--muted); font-size: 0.76rem; }
+    .rejected-note { color: var(--danger); }
+
+    .latency {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-list { display: grid; gap: 8px; margin-top: 12px; }
+    .history-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-quiet);
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+    .history-item .name { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+    .history-item .meta { color: var(--muted); font-size: 0.72rem; }
+    .history-item .right { text-align: right; }
+    .history-item .right strong { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    footer.page-footer {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 24px 34px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-align: center;
+    }
+    .mono { font-family: var(--font-mono); }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .column.left { position: static; }
+    }
+    @media (max-width: 640px) {
+      .topbar { padding: 16px 16px 12px; }
+      .safety { padding: 9px 16px; font-size: 0.8rem; }
+      .shell { padding: 16px; }
+      .panel { padding: 16px; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .comparison-grid { grid-template-columns: 1fr; }
+      .result-head { flex-direction: column; }
+      .score-block { width: 100%; }
+      .candidate { grid-template-columns: 54px minmax(0, 1fr); padding: 10px; }
+      .figure-strip { grid-template-columns: 1fr; }
+      .table-wrap table { min-width: 560px; }
+      footer.page-footer { padding: 16px 16px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="3.5" y="8.2" width="17" height="7.6" rx="3.8" transform="rotate(-34 12 12)" />
+          <path d="M9.4 7.2 16.7 16.7" />
+        </svg>
+      </div>
+      <div>
+        <h1>Pill Identifier</h1>
+        <p>Offline reference-image matcher</p>
+      </div>
+    </div>
+    <div class="topbar-meta" aria-live="polite">
+      <span id="serviceDot" class="dot" aria-hidden="true"></span>
+      <span id="serviceText">Checking gallery</span>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <span id="deviceNote">Device pending</span>
+    </div>
+  </header>
+
+  <div class="safety-bar">
+    <div class="safety" role="note" aria-label="Safety notice">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3.2 4.8 6v5.2c0 4.3 3 8.1 7.2 9.6 4.2-1.5 7.2-5.3 7.2-9.6V6L12 3.2Z" />
+        <path d="M12 8.4v4.2" />
+        <path d="M12 15.8h.01" />
+      </svg>
+      <p><strong>Safety notice.</strong> <span id="safetyText">Visual similarity match only for educational/research purposes. Chemical composition cannot be verified via image. Requires pharmacist verification.</span></p>
+    </div>
+  </div>
+
+  <div class="shell">
+    <main class="layout">
+      <div class="column left">
+        <section class="panel" aria-labelledby="uploadTitle">
+          <div class="panel-head">
+            <h2 id="uploadTitle">Upload a pill photo</h2>
+            <p class="sub">Use one clear pill on a plain background. Avoid glare and shadow.</p>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button"
+               aria-label="Drop a pill image here or activate to choose a file">
+            <div id="dropIdle" class="drop-idle">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 16V4" />
+                <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+                <path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" />
+              </svg>
+              <strong>Drop a pill photo here</strong>
+              <span>or choose a file &middot; JPG, PNG, WEBP, TIFF, CR2 &middot; 15 MB max</span>
+            </div>
+            <img id="preview" class="preview" alt="Preview of the selected pill photo" hidden />
+          </div>
+          <input id="fileInput" type="file" accept="image/*,.cr2,.tif,.tiff" hidden />
+
+          <div class="form-row">
+            <div class="field">
+              <label for="topK">Results</label>
+              <select id="topK">
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+            <label class="switch" for="ocrToggle">
+              <input id="ocrToggle" type="checkbox" checked />
+              Read imprint with OCR
+            </label>
+          </div>
+
+          <button id="identifyBtn" class="button-primary" type="button" disabled>Identify pill</button>
+          <button id="clearBtn" class="button-quiet" type="button" hidden style="margin-top:8px;width:100%">Clear image</button>
+          <p id="status" class="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="legendTitle">
+          <div class="panel-head">
+            <h2 id="legendTitle">How to read the result</h2>
+            <p class="sub">The tier is the safety decision. The score is evidence agreement, not a medical probability.</p>
+          </div>
+          <dl class="legend-list">
+            <div>
+              <dt class="match">Candidate match with supporting evidence</dt>
+              <dd>Every visible gate passed. Still not a confirmed medicine.</dd>
+            </div>
+            <div>
+              <dt class="uncertain">Uncertain evidence (not confirmed)</dt>
+              <dd>Some evidence agrees, but a safety gate did not pass.</dd>
+            </div>
+            <div>
+              <dt class="no_match">No reliable match</dt>
+              <dd>The evidence is missing, weak, or contradictory. No identification is claimed.</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <div class="column right">
+        <section id="resultPanel" class="panel" aria-labelledby="resultTitle">
+          <div class="panel-head">
+            <h2 id="resultTitle">Analysis and evidence</h2>
+            <p class="sub">Upload a photo to see the query analysis, the closest reference, and the gates behind the decision.</p>
+          </div>
+
+          <div id="emptyState" class="empty">
+            <strong>No image analyzed yet</strong>
+            The result will show the query imprint, the closest reference, and an evidence table.
+          </div>
+
+          <div id="resultContent" hidden>
+            <div class="result-head">
+              <div>
+                <p id="resultKicker" class="result-kicker">Analysis</p>
+                <h2 id="outcomeTitle" class="outcome-title">No reliable match</h2>
+                <p id="outcomeReason" class="outcome-reason"></p>
+                <div id="reasonCodes" class="tag-row"></div>
+              </div>
+              <div class="score-block">
+                <span>Calibrated evidence score</span>
+                <strong id="calibratedScore">—</strong>
+                <small>Not a medical probability</small>
+              </div>
+            </div>
+
+            <div id="analysisSummary" class="summary-grid" aria-label="Query analysis"></div>
+
+            <section class="subsection" aria-labelledby="comparisonTitle">
+              <h3 id="comparisonTitle">Your photo and the closest reference</h3>
+              <p class="hint">Reference images come from the gallery. A reference is comparison evidence, not a confirmed identification.</p>
+              <div id="comparison" class="comparison-grid"></div>
+            </section>
+
+            <section class="subsection" aria-labelledby="candidatesTitle">
+              <h3 id="candidatesTitle">Ranked references</h3>
+              <p class="hint">One row per pill group. The tier is attached to each row separately.</p>
+              <div id="candidates" class="candidate-list"></div>
+            </section>
+
+            <section class="subsection" aria-labelledby="evidenceTitle">
+              <h3 id="evidenceTitle">Evidence behind the top reference</h3>
+              <p class="hint">Each gate can only hold a result back. Visual similarity alone cannot promote a reference to a match.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Signal</th>
+                      <th scope="col">Observed</th>
+                      <th scope="col">Gate</th>
+                      <th scope="col">Note</th>
+                    </tr>
+                  </thead>
+                  <tbody id="evidenceBody"></tbody>
+                </table>
+              </div>
+              <p id="evidenceNote" class="note"></p>
+            </section>
+
+            <section id="rejectedSection" class="subsection" hidden aria-labelledby="rejectedTitle">
+              <h3 id="rejectedTitle">Rejected by imprint conflict</h3>
+              <p class="hint rejected-note">These references looked similar but their imprints contradict the query. They are not ranked.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Reference</th>
+                      <th scope="col">Reference imprint</th>
+                      <th scope="col">Visual</th>
+                      <th scope="col">Why rejected</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rejectedBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <div id="latencyFooter" class="latency"></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="historyTitle">
+          <div class="panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h2 id="historyTitle">Recent searches</h2>
+              <p class="sub">Last 10 queries stored locally.</p>
+            </div>
+            <button id="refreshHistory" class="button-quiet" type="button">Refresh</button>
+          </div>
+          <div id="history" class="history-list">
+            <p class="empty" style="padding:20px 8px">No searches yet.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="page-footer">
+    Offline reference-image matcher &middot; Not a medical device &middot; Always consult a pharmacist
+  </footer>
+
+  <script>
+    "use strict";
+
+    const TIER_LABELS = {
+      match: "Candidate match with supporting evidence",
+      uncertain: "Uncertain evidence (not confirmed)",
+      no_match: "No reliable match"
+    };
+
+    const state = {
+      file: null,
+      previewUrl: null
+    };
+
+    const ui = {
+      dropzone: document.getElementById("dropzone"),
+      dropIdle: document.getElementById("dropIdle"),
+      fileInput: document.getElementById("fileInput"),
+      preview: document.getElementById("preview"),
+      identifyBtn: document.getElementById("identifyBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      status: document.getElementById("status"),
+      topK: document.getElementById("topK"),
+      ocrToggle: document.getElementById("ocrToggle"),
+      emptyState: document.getElementById("emptyState"),
+      resultContent: document.getElementById("resultContent"),
+      resultPanel: document.getElementById("resultPanel"),
+      resultKicker: document.getElementById("resultKicker"),
+      outcomeTitle: document.getElementById("outcomeTitle"),
+      outcomeReason: document.getElementById("outcomeReason"),
+      reasonCodes: document.getElementById("reasonCodes"),
+      calibratedScore: document.getElementById("calibratedScore"),
+      analysisSummary: document.getElementById("analysisSummary"),
+      comparison: document.getElementById("comparison"),
+      candidates: document.getElementById("candidates"),
+      evidenceBody: document.getElementById("evidenceBody"),
+      evidenceNote: document.getElementById("evidenceNote"),
+      rejectedSection: document.getElementById("rejectedSection"),
+      rejectedBody: document.getElementById("rejectedBody"),
+      latencyFooter: document.getElementById("latencyFooter"),
+      safetyText: document.getElementById("safetyText"),
+      serviceDot: document.getElementById("serviceDot"),
+      serviceText: document.getElementById("serviceText"),
+      deviceNote: document.getElementById("deviceNote"),
+      history: document.getElementById("history"),
+      refreshHistory: document.getElementById("refreshHistory")
+    };
+
+    function clearNode(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function display(value, fallback) {
+      if (value === undefined || value === null || value === "") {
+        return fallback === undefined ? "—" : fallback;
+      }
+      return String(value);
+    }
+
+    function percent(value, digits) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return "—";
+      return `${(Math.max(0, Math.min(1, number)) * 100).toFixed(digits === undefined ? 0 : digits)}%`;
+    }
+
+    function scoreText(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number.toFixed(3) : "—";
+    }
+
+    function humanCode(value) {
+      return String(value || "").replaceAll("_", " ").trim();
+    }
+
+    function tierKey(data) {
+      const key = String(data && data.tier_key ? data.tier_key : "").toLowerCase();
+      if (key === "match" || key === "candidate") return "match";
+      if (key === "uncertain") return "uncertain";
+      if (key === "no_match" || key === "no match") return "no_match";
+      if (data && data.match_status === "candidate") return "match";
+      if (data && data.match_status === "uncertain") return "uncertain";
+      return "no_match";
+    }
+
+    function tierLabel(data) {
+      if (data && typeof data.tier === "string" && data.tier.trim()) return data.tier.trim();
+      return TIER_LABELS[tierKey(data)] || TIER_LABELS.no_match;
+    }
+
+    function setStatus(message, kind) {
+      clearNode(ui.status);
+      ui.status.className = "status" + (kind ? " " + kind : "");
+      if (kind === "loading") {
+        ui.status.appendChild(element("span", "spinner"));
+        ui.status.lastChild.setAttribute("aria-hidden", "true");
+      }
+      ui.status.appendChild(document.createTextNode(message || ""));
+    }
+
+    function showLoading() {
+      ui.resultContent.hidden = true;
+      ui.emptyState.hidden = false;
+      clearNode(ui.emptyState);
+      ui.emptyState.appendChild(element("span", "spinner"));
+      ui.emptyState.lastChild.setAttribute("aria-hidden", "true");
+      ui.emptyState.appendChild(document.createTextNode("Analyzing preprocessing, embedding and OCR evidence."));
+    }
+
+    function showEmpty(message) {
+      ui.resultContent.hidden = true;
+      ui.emptyState.hidden = false;
+      clearNode(ui.emptyState);
+      ui.emptyState.appendChild(element("strong", null, "No image analyzed yet"));
+      ui.emptyState.appendChild(document.createTextNode(message || "The result will show the query imprint, the closest reference, and an evidence table."));
+    }
+
+    function makeImageFrame(src, alt, className) {
+      const frame = element("div", "image-frame" + (className ? " " + className : ""));
+      if (!src) {
+        frame.appendChild(element("span", "image-fallback", "No image"));
+        return frame;
+      }
+      const image = document.createElement("img");
+      image.alt = alt || "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        image.remove();
+        frame.appendChild(element("span", "image-fallback", "Image unavailable"));
+      });
+      image.src = src;
+      frame.appendChild(image);
+      return frame;
+    }
+
+    function makeGate(value) {
+      if (value === true) return element("span", "gate pass", "Pass");
+      if (value === false) return element("span", "gate fail", "Fail");
+      return element("span", "gate unknown", "Not evaluated");
+    }
+
+    function makeFactGrid(items) {
+      const grid = element("div", "compare-fields");
+      for (const [label, value] of items) {
+        const row = element("div");
+        row.appendChild(element("dt", null, label));
+        row.appendChild(element("dd", null, display(value)));
+        grid.appendChild(row);
+      }
+      return grid;
+    }
+
+    function addSummary(label, value) {
+      const item = element("div", "summary-item");
+      item.appendChild(element("span", null, label));
+      item.appendChild(element("strong", null, display(value)));
+      ui.analysisSummary.appendChild(item);
+    }
+
+    function addEvidenceRow(signal, observed, gate, note) {
+      const row = element("tr");
+      const signalCell = element("th", null, signal);
+      signalCell.setAttribute("scope", "row");
+      row.appendChild(signalCell);
+      row.appendChild(element("td", "observed", observed));
+      const gateCell = element("td");
+      gateCell.appendChild(makeGate(gate));
+      row.appendChild(gateCell);
+      row.appendChild(element("td", null, note || ""));
+      ui.evidenceBody.appendChild(row);
+    }
+
+    function selectFile(file) {
+      if (!file) return;
+      const supportedName = /\.(cr2|tif|tiff)$/i.test(file.name || "");
+      if (!String(file.type || "").startsWith("image/") && !supportedName) {
+        setStatus("Choose an image file.", "error");
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        setStatus("The image is larger than the 15 MB limit.", "error");
+        return;
+      }
+      state.file = file;
+      if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+      state.previewUrl = URL.createObjectURL(file);
+      ui.preview.src = state.previewUrl;
+      ui.preview.hidden = false;
+      ui.dropIdle.hidden = true;
+      ui.dropzone.classList.add("has-image");
+      ui.identifyBtn.disabled = false;
+      ui.clearBtn.hidden = false;
+      setStatus(`Ready: ${file.name}`, "ok");
+    }
+
+    function clearSelection() {
+      state.file = null;
+      if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+      state.previewUrl = null;
+      ui.preview.removeAttribute("src");
+      ui.preview.hidden = true;
+      ui.dropIdle.hidden = false;
+      ui.dropzone.classList.remove("has-image");
+      ui.identifyBtn.disabled = true;
+      ui.clearBtn.hidden = true;
+      setStatus("");
+      showEmpty();
+    }
+
+    ui.dropzone.addEventListener("click", () => ui.fileInput.click());
+    ui.dropzone.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        ui.fileInput.click();
+      }
+    });
+    ui.fileInput.addEventListener("change", () => selectFile(ui.fileInput.files[0]));
+    ui.clearBtn.addEventListener("click", clearSelection);
+    ["dragenter", "dragover"].forEach((name) => {
+      ui.dropzone.addEventListener(name, (event) => {
+        event.preventDefault();
+        ui.dropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((name) => {
+      ui.dropzone.addEventListener(name, (event) => {
+        event.preventDefault();
+        ui.dropzone.classList.remove("dragover");
+      });
+    });
+    ui.dropzone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer && event.dataTransfer.files ? event.dataTransfer.files[0] : null;
+      if (file) selectFile(file);
+    });
+
+    function renderOutcome(data) {
+      const key = tierKey(data);
+      ui.outcomeTitle.textContent = tierLabel(data);
+      ui.outcomeTitle.className = "outcome-title " + key;
+      ui.outcomeReason.textContent = display(data.reason, "No explanation was returned.");
+      ui.calibratedScore.textContent = scoreText(data.calibrated_score);
+      ui.resultKicker.textContent = data.ocr_enabled === false ? "Analysis without OCR" : "Analysis";
+
+      clearNode(ui.reasonCodes);
+      const codes = Array.isArray(data.reason_codes) ? data.reason_codes : [];
+      if (!codes.length) {
+        ui.reasonCodes.appendChild(element("span", "tag", "No blocking reason codes"));
+      } else {
+        for (const code of codes) {
+          ui.reasonCodes.appendChild(element("span", "tag fail", humanCode(code)));
+        }
+      }
+    }
+
+    function renderSummary(data) {
+      const query = data.query || {};
+      clearNode(ui.analysisSummary);
+      addSummary("Colour", query.color);
+      addSummary("Shape", query.shape);
+      addSummary("Imprint", query.imprint || "Not read");
+      addSummary("OCR confidence", query.imprint_confidence == null ? "—" : percent(query.imprint_confidence, 1));
+      const segmentation = data.segmentation || {};
+      const segmentText = segmentation.ok === false
+        ? display(segmentation.status, "Not reliable")
+        : `${display(segmentation.status, "ok")} · ${percent(segmentation.area_ratio, 1)} of frame`;
+      addSummary("Segmentation", segmentText);
+      addSummary("Candidates", data.match_count == null ? "—" : String(data.match_count));
+    }
+
+    function renderComparison(data) {
+      const query = data.query || {};
+      const matches = Array.isArray(data.matches) ? data.matches : [];
+      const reference = matches[0] || null;
+      clearNode(ui.comparison);
+
+      const queryCard = element("article", "compare-card");
+      queryCard.appendChild(element("h4", null, "Your photo"));
+      queryCard.appendChild(makeImageFrame(state.previewUrl, "Your uploaded pill photo"));
+      queryCard.appendChild(makeFactGrid([
+        ["Imprint", query.imprint || "Not read"],
+        ["OCR confidence", query.imprint_confidence == null ? "—" : percent(query.imprint_confidence, 1)],
+        ["Colour", query.color],
+        ["Shape", query.shape],
+        ["Segmentation", query.segmentation || "—"]
+      ]));
+      ui.comparison.appendChild(queryCard);
+
+      const referenceCard = element("article", "compare-card");
+      referenceCard.appendChild(element("h4", null, "Closest reference"));
+      if (!reference) {
+        referenceCard.appendChild(makeImageFrame(null, "No reference candidate"));
+        referenceCard.appendChild(makeFactGrid([
+          ["Reference", "None returned"],
+          ["Status", "No reliable match"],
+          ["Imprint", "—"],
+          ["NDC", "—"]
+        ]));
+        referenceCard.appendChild(element("p", "note", "No gallery reference is shown as a confirmed identification."));
+      } else {
+        referenceCard.appendChild(makeImageFrame(reference.image_url, "Reference pill image"));
+        referenceCard.appendChild(makeFactGrid([
+          ["Reference", reference.pill_name || "Unnamed reference"],
+          ["NDC", reference.ndc11 || reference.ndc || "—"],
+          ["Reference imprint", reference.imprint || "No imprint"],
+          ["Imprint status", reference.imprint_status || "—"],
+          ["Colour and shape", [reference.color, reference.shape].filter(Boolean).join(" / ") || "—"]
+        ]));
+        const confirmed = tierKey(reference) === "match" && reference.evidence_status === "candidate";
+        referenceCard.appendChild(element(
+          "p",
+          "note" + (confirmed ? "" : " rejected-note"),
+          confirmed
+            ? "All safety gates passed for this reference. Pharmacist verification is still required."
+            : "This reference is shown for comparison only; it is not a confirmed identification."
+        ));
+      }
+      ui.comparison.appendChild(referenceCard);
+    }
+
+    function renderCandidates(data) {
+      const matches = Array.isArray(data.matches) ? data.matches : [];
+      clearNode(ui.candidates);
+      if (!matches.length) {
+        ui.candidates.appendChild(element("p", "note", "No ranked reference passed the evidence gates. This is treated as no reliable match, not a guess."));
+        return;
+      }
+      matches.forEach((match, index) => {
+        const item = element("article", "candidate" + (index === 0 ? " is-top" : ""));
+        item.appendChild(makeImageFrame(match.image_url, `Reference for ${match.pill_name || "candidate"}`));
+        const body = element("div", "candidate-body");
+        const head = element("div", "candidate-head");
+        head.appendChild(element("p", "candidate-name", `${index + 1}. ${display(match.pill_name, "Unnamed reference")}`));
+        const right = element("div", "candidate-score");
+        right.textContent = scoreText(match.calibrated_score == null ? match.score : match.calibrated_score);
+        head.appendChild(right);
+        body.appendChild(head);
+
+        const meta = [];
+        if (match.ndc11) meta.push(`NDC ${match.ndc11}`);
+        else if (match.ndc) meta.push(`NDC ${match.ndc}`);
+        if (match.imprint) meta.push(`reference imprint ${match.imprint}`);
+        body.appendChild(element("p", "candidate-meta", meta.join(" · ") || "Reference metadata unavailable"));
+
+        const tier = element("span", "tier " + tierKey(match), tierLabel(match));
+        body.appendChild(tier);
+
+        const detail = [];
+        detail.push(`Imprint status ${display(match.imprint_status)}`);
+        if (match.imprint_raw_similarity != null) detail.push(`raw similarity ${percent(match.imprint_raw_similarity, 0)}`);
+        if (match.visual_score != null) detail.push(`visual ${percent(match.visual_score, 1)}`);
+        if (match.coverage != null) detail.push(`coverage ${percent(match.coverage, 0)}`);
+        body.appendChild(element("p", "candidate-detail", detail.join(" · ")));
+
+        if (Array.isArray(match.missing_information) && match.missing_information.length) {
+          body.appendChild(element("p", "candidate-detail", `Missing evidence: ${match.missing_information.join(", ")}`));
+        }
+
+        const views = Array.isArray(match.views) ? match.views.slice(0, 4) : [];
+        if (views.length > 1) {
+          const strip = element("div", "candidate-views");
+          for (const view of views) {
+            strip.appendChild(makeImageFrame(view.image_url, view.image_view || "Reference view"));
+          }
+          body.appendChild(strip);
+        }
+
+        item.appendChild(body);
+        ui.candidates.appendChild(item);
+      });
+    }
+
+    function renderEvidence(data) {
+      const evidence = data.evidence || {};
+      const gates = data.gates_passed || {};
+      const top = Array.isArray(data.matches) && data.matches.length ? data.matches[0] : null;
+      clearNode(ui.evidenceBody);
+
+      if (!top) {
+        addEvidenceRow("Reference candidate", "None", false, "No ranked row was available to evaluate.");
+        ui.evidenceNote.textContent = "The decision is based on the absence of a viable candidate, not on a hidden guess.";
+        return;
+      }
+
+      const visual = evidence.visual || {};
+      const imprint = evidence.imprint || {};
+      const shapeColor = evidence.shape_color || {};
+      const segmentation = evidence.segmentation || {};
+      const calibration = evidence.calibration || {};
+
+      addEvidenceRow(
+        "Segmentation",
+        `${display(segmentation.status, data.segmentation && data.segmentation.status)} · ${percent(segmentation.area_ratio, 1)}`,
+        gates.segmentation_ok,
+        (segmentation.reason_codes || []).length
+          ? `Reason codes: ${segmentation.reason_codes.map(humanCode).join(", ")}`
+          : "One pill must be segmented within the area limits."
+      );
+      addEvidenceRow(
+        "Visual similarity",
+        percent(visual.similarity, 1),
+        gates.visual_ok,
+        `Minimum ${percent(visual.min_threshold, 0)} visual agreement.`
+      );
+      addEvidenceRow(
+        "Imprint match",
+        `${display(imprint.status)} · ${percent(imprint.similarity, 0)}`,
+        gates.imprint_readable,
+        `OCR confidence ${imprint.ocr_confidence == null ? "—" : percent(imprint.ocr_confidence, 1)}. ${top.imprint_reason || ""}`.trim()
+      );
+      addEvidenceRow(
+        "Imprint tokens",
+        `${display(imprint.query_token_count, 0)} query / ${display(imprint.reference_token_count, 0)} reference`,
+        gates.imprint_token_count,
+        "At least two informative tokens are required on both sides."
+      );
+      addEvidenceRow(
+        "Weak tokens",
+        (imprint.weak_tokens || []).length ? imprint.weak_tokens.join(", ") : "None",
+        gates.no_weak_token,
+        "A single-character token cannot confirm a longer imprint."
+      );
+      addEvidenceRow(
+        "Shape and colour",
+        percent(shapeColor.similarity, 1),
+        gates.shape_color_ok,
+        "Colour and shape must agree with the reference."
+      );
+      addEvidenceRow(
+        "Evidence coverage",
+        percent(evidence.coverage, 1),
+        undefined,
+        "Fraction of the fixed evidence weights that were available."
+      );
+      addEvidenceRow(
+        "Ranking margin",
+        "See gate",
+        gates.margin_ok,
+        "The leader must beat the best different pill by the configured margin."
+      );
+      addEvidenceRow(
+        "Calibrated score",
+        scoreText(calibration.score == null ? data.calibrated_score : calibration.score),
+        gates.calibrated_ok,
+        `Match threshold ${scoreText(calibration.match_threshold)}.`
+      );
+      addEvidenceRow(
+        "Evidence status",
+        display(top.evidence_status),
+        gates.evidence_ok,
+        "The row must be a candidate before a match tier is allowed."
+      );
+      addEvidenceRow(
+        "Calibration model",
+        calibration.trained ? "Trained" : "Untrained fallback",
+        gates.calibration_trained,
+        "An untrained fallback can rank references but can never claim a match."
+      );
+
+      ui.evidenceNote.textContent = evidence.note
+        || "The calibrated score summarizes image and evidence agreement only. It is not a medical probability.";
+    }
+
+    function renderRejected(data) {
+      const rejected = Array.isArray(data.rejected_candidates) ? data.rejected_candidates : [];
+      clearNode(ui.rejectedBody);
+      ui.rejectedSection.hidden = rejected.length === 0;
+      if (!rejected.length) return;
+      for (const row of rejected) {
+        const tr = element("tr");
+        const name = element("th", null, display(row.pill_name, "Unnamed reference"));
+        name.setAttribute("scope", "row");
+        tr.appendChild(name);
+        tr.appendChild(element("td", "observed", display(row.imprint, "No imprint")));
+        tr.appendChild(element("td", "observed", percent(row.visual_score, 1)));
+        tr.appendChild(element("td", null, display(row.rejection_reason, "Imprint contradiction")));
+        ui.rejectedBody.appendChild(tr);
+      }
+    }
+
+    function renderLatency(data) {
+      clearNode(ui.latencyFooter);
+      const parts = [];
+      if (data.latency_ms != null) parts.push(`Response ${Math.round(Number(data.latency_ms))} ms`);
+      if (data.query && data.query.timings_ms && data.query.timings_ms.total_ms != null) {
+        parts.push(`Pipeline ${Math.round(Number(data.query.timings_ms.total_ms))} ms`);
+      }
+      parts.push(`OCR ${data.ocr_enabled === false ? "off" : "on"}`);
+      if (data.model && data.model.device) parts.push(String(data.model.device).toUpperCase());
+      if (data.model && data.model.gallery_images != null) {
+        parts.push(`${Number(data.model.gallery_images).toLocaleString()} reference views`);
+      }
+      for (const part of parts) ui.latencyFooter.appendChild(element("span", null, part));
+    }
+
+    function renderResults(data) {
+      if (data && typeof data.disclaimer === "string" && data.disclaimer.trim()) {
+        ui.safetyText.textContent = data.disclaimer;
+      }
+      ui.emptyState.hidden = true;
+      ui.resultContent.hidden = false;
+      ui.resultContent.classList.remove("result-reveal");
+      void ui.resultContent.offsetWidth;
+      ui.resultContent.classList.add("result-reveal");
+
+      renderOutcome(data);
+      renderSummary(data);
+      renderComparison(data);
+      renderCandidates(data);
+      renderEvidence(data);
+      renderRejected(data);
+      renderLatency(data);
+    }
+
+    async function identify() {
+      if (!state.file) return;
+      ui.identifyBtn.disabled = true;
+      setStatus("Analyzing the image. OCR can take a few seconds.", "loading");
+      showLoading();
+
+      const form = new FormData();
+      form.append("file", state.file);
+      const url = `/api/v1/identify?top_k=${encodeURIComponent(ui.topK.value)}&include_ocr=${ui.ocrToggle.checked}`;
+
+      try {
+        const response = await fetch(url, { method: "POST", body: form });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.detail || data.error || `Request failed (${response.status})`);
+        }
+        renderResults(data);
+        const claimed = tierKey(data) === "match";
+        setStatus(
+          claimed
+            ? `Candidate match with supporting evidence in ${Math.round(Number(data.latency_ms) || 0)} ms.`
+            : `No reliable match in ${Math.round(Number(data.latency_ms) || 0)} ms.`,
+          claimed ? "ok" : ""
+        );
+        if (window.matchMedia("(max-width: 980px)").matches) {
+          ui.resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        loadHistory();
+      } catch (error) {
+        showEmpty("The request did not complete. Try a clearer photo of one pill.");
+        setStatus(error && error.message ? error.message : "Identification failed.", "error");
+      } finally {
+        ui.identifyBtn.disabled = !state.file;
+      }
+    }
+
+    ui.identifyBtn.addEventListener("click", identify);
+
+    async function loadHistory() {
+      clearNode(ui.history);
+      try {
+        const response = await fetch("/api/v1/history?limit=10");
+        const data = await response.json();
+        const rows = Array.isArray(data.history) ? data.history : [];
+        if (!rows.length) {
+          ui.history.appendChild(element("p", "empty", "No searches yet."));
+          ui.history.lastElementChild.style.padding = "20px 8px";
+          return;
+        }
+        for (const row of rows) {
+          const item = element("div", "history-item");
+          const left = element("div");
+          left.appendChild(element("div", "name", display(row.top_match, "No reliable match")));
+          const meta = [];
+          if (row.query_color) meta.push(row.query_color);
+          if (row.query_shape) meta.push(row.query_shape);
+          if (row.query_ocr) meta.push(`“${row.query_ocr}”`);
+          if (row.match_status) meta.push(humanCode(row.match_status));
+          left.appendChild(element("div", "meta", meta.join(" · ") || "No query details"));
+          item.appendChild(left);
+
+          const right = element("div", "right");
+          const when = row.timestamp ? new Date(row.timestamp) : null;
+          right.appendChild(element("div", "meta", when && !Number.isNaN(when.getTime()) ? when.toLocaleString() : ""));
+          right.appendChild(element("strong", null, row.latency_ms != null ? `${Math.round(Number(row.latency_ms))} ms` : ""));
+          item.appendChild(right);
+          ui.history.appendChild(item);
+        }
+      } catch (_error) {
+        ui.history.appendChild(element("p", "empty", "History is unavailable."));
+        ui.history.lastElementChild.style.padding = "20px 8px";
+      }
+    }
+
+    async function loadHealth() {
+      try {
+        const response = await fetch("/api/v1/health");
+        const data = await response.json();
+        const gallery = data.gallery || {};
+        const ready = data.status === "ok" && data.startup_error == null;
+        ui.serviceDot.className = "dot " + (ready ? "ok" : "warn");
+        ui.serviceText.textContent = ready
+          ? `${Number(gallery.gallery_classes || gallery.gallery_images || 0).toLocaleString()} pill groups loaded`
+          : "Gallery unavailable";
+        if (data.device) ui.deviceNote.textContent = String(data.device).toUpperCase();
+      } catch (_error) {
+        ui.serviceDot.className = "dot warn";
+        ui.serviceText.textContent = "Service unreachable";
+        ui.deviceNote.textContent = "Offline UI only";
+      }
+    }
+
+    ui.refreshHistory.addEventListener("click", loadHistory);
+    showEmpty();
+    loadHistory();
+    loadHealth();
+  </script>
+</body>
+</html>
